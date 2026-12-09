@@ -18,7 +18,7 @@ export const DRINK_STATUS_LABEL: Record<DrinkStatus, string> = {
   unknown: 'Fenêtre non renseignée',
 }
 
-/** Nombre d'années avant la fin de garde à partir duquel une bouteille devient prioritaire. */
+/** Number of years before the end of the drinking window from which a bottle becomes a priority. */
 export const LAST_CALL_YEARS = 1
 
 export function getDrinkStatus(

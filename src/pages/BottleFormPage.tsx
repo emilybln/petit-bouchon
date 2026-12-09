@@ -4,7 +4,7 @@ import { useLocation } from 'wouter'
 import { db } from '../db/db'
 import { WINE_COLORS, bottleSchema, type BottleInput } from '../domain/bottle'
 import { toOptionalNumber, toOptionalString } from '../lib/form'
-import { Button, Field, FieldError, Form, Row, Title } from '../components/ui'
+import { button, field, fieldError, form, row, title } from '../styles/ui'
 
 const optionalText = { setValueAs: toOptionalString }
 const optionalNumber = { setValueAs: toOptionalNumber }
@@ -26,38 +26,38 @@ export function BottleFormPage() {
   }
 
   return (
-    <Form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Title>Nouvelle bouteille</Title>
+    <form className={form} onSubmit={handleSubmit(onSubmit)} noValidate>
+      <h1 className={title}>Nouvelle bouteille</h1>
 
-      <Field>
+      <label className={field}>
         Domaine *
         <input {...register('domain')} autoComplete="off" />
-        {errors.domain && <FieldError>{errors.domain.message}</FieldError>}
-      </Field>
+        {errors.domain && <span className={fieldError}>{errors.domain.message}</span>}
+      </label>
 
-      <Field>
+      <label className={field}>
         Cuvée
         <input {...register('cuvee', optionalText)} autoComplete="off" />
-      </Field>
+      </label>
 
-      <Row>
-        <Field>
+      <div className={row}>
+        <label className={field}>
           Appellation
           <input {...register('appellation', optionalText)} autoComplete="off" />
-        </Field>
-        <Field>
+        </label>
+        <label className={field}>
           Région
           <input {...register('region', optionalText)} autoComplete="off" />
-        </Field>
-      </Row>
+        </label>
+      </div>
 
-      <Row>
-        <Field>
+      <div className={row}>
+        <label className={field}>
           Millésime
           <input type="number" inputMode="numeric" {...register('vintage', optionalNumber)} />
-          {errors.vintage && <FieldError>{errors.vintage.message}</FieldError>}
-        </Field>
-        <Field>
+          {errors.vintage && <span className={fieldError}>{errors.vintage.message}</span>}
+        </label>
+        <label className={field}>
           Couleur
           <select {...register('color')}>
             {WINE_COLORS.map((c) => (
@@ -66,46 +66,46 @@ export function BottleFormPage() {
               </option>
             ))}
           </select>
-        </Field>
-      </Row>
+        </label>
+      </div>
 
-      <Row>
-        <Field>
+      <div className={row}>
+        <label className={field}>
           Quantité *
           <input
             type="number"
             inputMode="numeric"
             {...register('quantity', { valueAsNumber: true })}
           />
-          {errors.quantity && <FieldError>{errors.quantity.message}</FieldError>}
-        </Field>
-        <Field>
+          {errors.quantity && <span className={fieldError}>{errors.quantity.message}</span>}
+        </label>
+        <label className={field}>
           Emplacement
           <input {...register('location', optionalText)} placeholder="Ex. casier B3" />
-        </Field>
-      </Row>
+        </label>
+      </div>
 
-      <Row>
-        <Field>
+      <div className={row}>
+        <label className={field}>
           À boire à partir de
           <input type="number" inputMode="numeric" {...register('drinkFrom', optionalNumber)} />
-          {errors.drinkFrom && <FieldError>{errors.drinkFrom.message}</FieldError>}
-        </Field>
-        <Field>
+          {errors.drinkFrom && <span className={fieldError}>{errors.drinkFrom.message}</span>}
+        </label>
+        <label className={field}>
           Jusqu'à
           <input type="number" inputMode="numeric" {...register('drinkUntil', optionalNumber)} />
-          {errors.drinkUntil && <FieldError>{errors.drinkUntil.message}</FieldError>}
-        </Field>
-      </Row>
+          {errors.drinkUntil && <span className={fieldError}>{errors.drinkUntil.message}</span>}
+        </label>
+      </div>
 
-      <Field>
+      <label className={field}>
         Accords mets-vins
         <textarea rows={3} {...register('pairings', optionalText)} />
-      </Field>
+      </label>
 
-      <Button type="submit" disabled={isSubmitting}>
+      <button className={button()} type="submit" disabled={isSubmitting}>
         Enregistrer
-      </Button>
-    </Form>
+      </button>
+    </form>
   )
 }
