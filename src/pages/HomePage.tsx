@@ -65,11 +65,11 @@ export function HomePage() {
 
       <dl className={css({ display: 'flex', flexDirection: 'column', gap: '1' })}>
         <div className={labelRow({ highlight: true })}>
-          <dt>À boire rapidement</dt>
+          <dt>À boire asap</dt>
           <dd>{stats.lastCall}</dd>
         </div>
         <div className={labelRow()}>
-          <dt>Prêtes</dt>
+          <dt>Prêtes à deguster</dt>
           <dd>{stats.ready}</dd>
         </div>
         <div className={labelRow()}>
