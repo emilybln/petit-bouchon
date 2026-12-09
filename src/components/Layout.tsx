@@ -1,57 +1,78 @@
-import styled from '@emotion/styled'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
+import { css, cva } from 'styled-system/css'
+import { CorkLogo } from './CorkLogo'
 
-const Shell = styled.div`
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-`
+const shell = css({
+  minHeight: '100dvh',
+  maxWidth: '640px',
+  mx: 'auto',
+  px: '2',
+  pt: 'calc(16px + env(safe-area-inset-top))',
+  pb: 'calc(32px + env(safe-area-inset-bottom))',
+})
 
-const Main = styled.main`
-  flex: 1;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: ${({ theme }) => theme.space(4)};
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
-`
+const header = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  mb: '4',
+})
 
-const Nav = styled.nav`
-  position: fixed;
-  inset: auto 0 0 0;
-  display: flex;
-  justify-content: space-around;
-  padding: ${({ theme }) => theme.space(3)};
-  padding-bottom: calc(${({ theme }) => theme.space(3)} + env(safe-area-inset-bottom));
-  background: ${({ theme }) => theme.colors.surface};
-  border-top: 1px solid ${({ theme }) => theme.colors.border};
-`
+const brand = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1',
+  textDecoration: 'none',
+  fontWeight: '600',
+  fontSize: '1.05rem',
+})
 
-const NavLink = styled(Link)<{ active: boolean }>`
-  text-decoration: none;
-  font-weight: ${({ active }) => (active ? 600 : 400)};
-  color: ${({ theme, active }) => (active ? theme.colors.primary : theme.colors.muted)};
-`
+const navPill = cva({
+  base: {
+    textDecoration: 'none',
+    fontSize: '0.85rem',
+    fontWeight: '600',
+    px: '2',
+    py: '0.5',
+    borderRadius: 'pill',
+    border: '1px solid',
+  },
+  variants: {
+    active: {
+      true: { bg: 'cream', color: 'aubergine.800', borderColor: 'cream' },
+      false: { bg: 'transparent', color: 'cream', borderColor: 'border' },
+    },
+  },
+})
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Accueil' },
-  { href: '/bouteilles', label: 'Bouteilles' },
-  { href: '/bouteilles/nouvelle', label: 'Ajouter' },
+  { href: '/', label: 'Cave' },
+  { href: '/bouteilles', label: 'Vins' },
 ]
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation()
   return (
-    <Shell>
-      <Main>{children}</Main>
-      <Nav>
-        {NAV_ITEMS.map((item) => (
-          <NavLink key={item.href} href={item.href} active={location === item.href}>
-            {item.label}
-          </NavLink>
-        ))}
-      </Nav>
-    </Shell>
+    <div className={shell}>
+      <header className={header}>
+        <Link href="/" className={brand}>
+          <CorkLogo />
+          Petit Bouchon
+        </Link>
+        <nav className={css({ display: 'flex', gap: '1' })}>
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={navPill({ active: location === item.href })}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      <main>{children}</main>
+    </div>
   )
 }

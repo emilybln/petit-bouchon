@@ -1,54 +1,57 @@
-# Cave
+# Petit Bouchon
 
-PWA de gestion de cave à vin, 100 % locale : les données restent dans le navigateur de chaque téléphone (IndexedDB).
+Wine cellar PWA, 100% local: data stays in each phone's browser (IndexedDB).
 
 ## Stack
 
 - Vite + React 19 + TypeScript
-- Emotion (styles, thème typé dans `src/theme.ts`)
+- Panda CSS (tokens and theme in `panda.config.ts`, styles generated at build time)
 - Wouter (routing)
 - Dexie (IndexedDB) + `useLiveQuery`
-- react-hook-form + zod (formulaires et validation)
+- react-hook-form + zod (forms and validation)
 - vite-plugin-pwa (manifest + service worker, installable)
 - Vitest, ESLint, Prettier, pnpm
 
-## Démarrer
+## Getting started
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Pour tester sur ton téléphone (même Wi-Fi) : `pnpm dev --host`, puis ouvre l'URL « Network » affichée.
+To test on your phone (same Wi-Fi): `pnpm dev --host`, then open the "Network" URL shown.
 
-| Script | Rôle |
+| Script | Purpose |
 | --- | --- |
-| `pnpm dev` | Serveur de dev |
-| `pnpm build` | Typecheck + build de production (avec service worker) |
-| `pnpm preview` | Sert le build localement (pour tester la PWA) |
-| `pnpm test` / `pnpm test:run` | Tests Vitest (watch / une fois) |
+| `pnpm dev` | Dev server |
+| `pnpm build` | Typecheck + production build (with service worker) |
+| `pnpm preview` | Serves the build locally (to test the PWA) |
+| `pnpm test` / `pnpm test:run` | Vitest tests (watch / single run) |
 | `pnpm lint` | ESLint |
 | `pnpm format` | Prettier |
 
 ## Structure
 
 ```
+panda.config.ts          Design tokens (colors, 8px grid, radii) and global styles
 src/
-  db/db.ts               Schéma Dexie (bottles, tastings)
-  domain/bottle.ts       Schémas zod + types
-  domain/drinkWindow.ts  Statut « quand boire » (+ tests)
-  components/            Layout, BottleCard, primitives UI
-  pages/                 Accueil, liste, formulaire, fiche bouteille
-  lib/form.ts            Helpers de conversion des champs
+  db/db.ts               Dexie schema (bottles, tastings)
+  domain/bottle.ts       zod schemas + types
+  domain/drinkWindow.ts  "When to drink" status (+ tests)
+  domain/cellar.ts       Cellar rack slots and stats (+ tests)
+  components/            Layout, CellarGrid, BottleCard, CorkLogo
+  pages/                 Home, list, form, bottle detail
+  styles/                Shared styles, recipes and dynamic colors
+  lib/form.ts            Form field conversion helpers
 ```
 
-## Installer l'app sur un téléphone
+## Installing the app on a phone
 
-Déployer le build (GitHub Pages, Vercel…), ouvrir l'URL sur le téléphone, puis « Ajouter à l'écran d'accueil ». Chaque téléphone a sa propre cave.
+Deploy the build (GitHub Pages, Vercel…), open the URL on the phone, then "Add to Home Screen". Each phone has its own cellar.
 
-## À faire
+## To do
 
-- Notes de dégustation (table `tastings` déjà créée)
-- Modifier / supprimer une bouteille
-- Export / import JSON (sauvegarde)
-- Icônes PNG (apple-touch-icon) via `@vite-pwa/assets-generator`
+- Tasting notes (`tastings` table already created)
+- Edit / delete a bottle
+- JSON export / import (backup)
+- PNG icons (apple-touch-icon) via `@vite-pwa/assets-generator`

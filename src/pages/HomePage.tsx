@@ -1,53 +1,89 @@
-import styled from '@emotion/styled'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'wouter'
+import { css, cva } from 'styled-system/css'
 import { db } from '../db/db'
-import { DRINK_STATUS_LABEL, DRINK_STATUS_ORDER, groupByDrinkStatus } from '../domain/drinkWindow'
-import { BottleCard } from '../components/BottleCard'
-import { Muted, Page, Title } from '../components/ui'
+import { buildCellarSlots, getCellarStats } from '../domain/cellar'
+import { CellarGrid } from '../components/CellarGrid'
+import { button, muted, page, title } from '../styles/ui'
 
-const Section = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.space(2)};
+/** Wine-label style list: LABEL ……… number. */
+const labelRow = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: '1',
+    '& dt': {
+      fontSize: '0.7rem',
+      fontWeight: '600',
+      textTransform: 'uppercase',
+      letterSpacing: '0.14em',
+      color: 'gold',
+    },
+    '&::after': {
+      content: '""',
+      order: 1,
+      flex: 1,
+      borderBottom: '1px dotted',
+      borderColor: 'gold',
+      opacity: 0.5,
+    },
+    '& dd': {
+      order: 2,
+      fontSize: '1.25rem',
+      fontWeight: '600',
+      fontVariantNumeric: 'tabular-nums',
+      color: 'fg',
+    },
+  },
+  variants: {
+    highlight: { true: { '& dd': { color: 'copper' } } },
+  },
+})
 
-  h2 {
-    font-size: 1.1rem;
-    margin: 0;
-  }
-`
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
 
 export function HomePage() {
-  const bottles = useLiveQuery(() => db.bottles.filter((b) => b.quantity > 0).toArray())
+  const bottles = useLiveQuery(() => db.bottles.toArray())
 
   if (!bottles) return null
 
-  if (bottles.length === 0) {
-    return (
-      <Page>
-        <Title>Ma cave</Title>
-        <Muted>
-          Ta cave est vide. <Link href="/bouteilles/nouvelle">Ajoute ta première bouteille</Link>.
-        </Muted>
-      </Page>
-    )
-  }
-
-  const groups = groupByDrinkStatus(bottles)
+  const stats = getCellarStats(bottles)
+  const slots = buildCellarSlots(bottles.filter((b) => b.quantity > 0))
 
   return (
-    <Page>
-      <Title>Ma cave</Title>
-      {DRINK_STATUS_ORDER.filter((status) => groups[status].length > 0).map((status) => (
-        <Section key={status}>
-          <h2>
-            {DRINK_STATUS_LABEL[status]} ({groups[status].length})
-          </h2>
-          {groups[status].map((bottle) => (
-            <BottleCard key={bottle.id} bottle={bottle} />
-          ))}
-        </Section>
-      ))}
-    </Page>
+    <div className={page}>
+      <div className={css({ display: 'flex', flexDirection: 'column', gap: '0.5' })}>
+        <h1 className={title}>Ma cave</h1>
+        <p className={muted}>
+          {stats.totalBottles === 0
+            ? 'Ta cave est vide pour le moment.'
+            : `${plural(stats.totalBottles, 'bouteille')} · ${plural(stats.references, 'référence')}`}
+        </p>
+      </div>
+
+      <CellarGrid slots={slots} />
+
+      <dl className={css({ display: 'flex', flexDirection: 'column', gap: '1' })}>
+        <div className={labelRow({ highlight: true })}>
+          <dt>À boire asap</dt>
+          <dd>{stats.lastCall}</dd>
+        </div>
+        <div className={labelRow()}>
+          <dt>Prêtes à deguster</dt>
+          <dd>{stats.ready}</dd>
+        </div>
+        <div className={labelRow()}>
+          <dt>En garde</dt>
+          <dd>{stats.aging}</dd>
+        </div>
+      </dl>
+
+      <Link
+        href="/bouteilles/nouvelle"
+        className={`${button()} ${css({ alignSelf: 'center', px: '4' })}`}
+      >
+        + Ajouter un vin
+      </Link>
+    </div>
   )
 }
